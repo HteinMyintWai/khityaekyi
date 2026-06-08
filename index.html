@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Hub Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+        }
+
+        /* ၁။ ပင်မစာမျက်နှာ (Dashboard Menu) */
+        #mainDashboard {
+            width: 92%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header-container { text-align: center; margin-bottom: 25px; }
+        .main-title { font-size: 26px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.5px; }
+
+        .menu-button {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 16px; 
+            border: 2px solid #cbd5e1; /* ပင်မခလုတ်ဘောင်ကို ပိုထင်ရှားစေရန် ၂ဆ တိုးထားပါသည် */
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .menu-button::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+            border-top-left-radius: 16px; border-bottom-left-radius: 16px;
+        }
+        .btn-reg::before { background-color: #2563eb; }
+        .btn-calc::before { background-color: #10b981; }
+        .btn-table::before { background-color: #f59e0b; }
+        
+        .menu-button:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border-color: #2563eb; /* Hover တင်လျှင် အပြာရောင်ပြောင်းလဲရန် */
+        }
+
+        .card-icon {
+            font-size: 22px; width: 50px; height: 50px;
+            border-radius: 12px; display: flex; justify-content: center; align-items: center;
+            flex-shrink: 0; transition: all 0.2s;
+        }
+        .btn-reg .card-icon { background-color: #eff6ff; color: #2563eb; }
+        .btn-calc .card-icon { background-color: #ecfdf5; color: #10b981; }
+        .btn-table .card-icon { background-color: #fffbeb; color: #f59e0b; }
+
+        .card-content { display: flex; flex-direction: column; gap: 2px; }
+        .card-en-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0; }
+        .card-mm-title { font-size: 13.5px; font-weight: 600; color: #64748b; margin: 0; }
+
+        /* ၂။ ဘုံသုံး စာမျက်နှာ Panel ဒီဇိုင်းများ */
+        #registrationPage, #calculationPage, #recordsTablePage {
+            width: 95%; max-width: 550px; background-color: #ffffff;
+            border-radius: 16px; padding: 24px 20px;
+            display: none; flex-direction: column;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); box-sizing: border-box;
+            border: 2px solid #94a3b8; /* Panel ပတ်လည်ဘောင်ကို ထင်ရှားစေရန် ရင့်ပေးထားပါသည် */
+        }
+
+        .panel-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 8px; }
+        .back-to-home-btn {
+            background: none; border: 2px solid #94a3b8; width: 38px; height: 38px; border-radius: 10px;
+            cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
+            background-color: #ffffff; color: #475569; transition: all 0.2s;
+        }
+        .back-to-home-btn:hover { background-color: #f1f5f9; color: #2563eb; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+        .panel-main-title { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; flex-grow: 1; display: flex; align-items: center; gap: 8px; }
+        .panel-main-title i { color: #2563eb; }
+
+        /* စာရင်းသွင်းရန် ပုံစံများ */
+        .group-add-btn { background-color: #2563eb; border: none; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; color: #ffffff; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .group-add-btn:hover { background-color: #1d4ed8; }
+        .group-management-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; background-color: #f8fafc; padding: 12px; border-radius: 12px; border: 2px solid #cbd5e1; }
+        .group-item { display: flex; justify-content: space-between; align-items: center; background-color: #ffffff; padding: 10px 14px; border-radius: 8px; border: 2px solid #cbd5e1; }
+        .group-name-text { font-size: 14px; font-weight: 600; color: #334155; }
+        .group-action-btns { display: flex; gap: 6px; }
+
+        /* ပြင်/ဖျက် ခလုတ်ကလေးများ */
+        .action-icon-btn { background: none; border: 2px solid #cbd5e1; border-radius: 8px; width: 34px; height: 34px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+        .btn-edit-icon { color: #d97706; background-color: #fef3c7; border-color: #f59e0b; }
+        .btn-edit-icon:hover { background-color: #fcd34d; color: #92400e; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+        .btn-delete-icon { color: #dc2626; background-color: #fee2e2; border-color: #ef4444; }
+        .btn-delete-icon:hover { background-color: #fca5a5; color: #991b1b; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+
+        .divider { border: 0; height: 1px; background-color: #e2e8f0; margin: 0 0 18px 0; }
+        .section-sub-title { font-size: 15px; font-weight: 700; color: #2563eb; margin: 0 0 16px 0; display: flex; align-items: center; gap: 6px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+        .input-group.full-width { grid-column: span 2; margin-bottom: 4px; }
+        .input-label { font-size: 13px; font-weight: 700; color: #475569; }
+
+        /* 🌟 ဘောင်းကွက်များကို သိသိသာသာ ထင်ရှားစေပြီး နှိပ်လိုက်လျှင် အပြာရောင် လင်းလာစေမည့် စနစ် */
+        .form-control { 
+            width: 100%; 
+            padding: 11px 14px; 
+            font-size: 14.5px; 
+            border: 2px solid #64748b; /* ဘောင်များကို ပိုမိုထင်ရှားစေရန် အရောင်ရင့်ရင့်ပြောင်းလဲထားခြင်း */
+            border-radius: 8px; 
+            outline: none; 
+            box-sizing: border-box; 
+            background-color: #ffffff; 
+            color: #0f172a; 
+            transition: all 0.2s ease-in-out; 
+        }
+        /* အကွက်ကိုနှိပ်လိုက်လျှင် (Focus ရောက်လျှင်) အပြာရောင်ဘောင် လင်းထွက်လာစေရန် */
+        .form-control:focus { 
+            border-color: #2563eb !important; 
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25) !important; 
+            background-color: #f8fafc;
+        }
+        select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 35px; }
+
+        .save-data-btn { background-color: #2563eb; color: #ffffff; border: none; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 10px; cursor: pointer; width: 100%; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; transition: background 0.2s; }
+        .save-data-btn:hover { background-color: #1d4ed8; }
+
+        /* ၃။ ဇယားကွက်များ (Tables) ပုံစံ */
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 15px; border: 2px solid #94a3b8; border-radius: 12px; }
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; white-space: nowrap; }
+        .data-table th { background-color: #f1f5f9; color: #1e293b; padding: 14px 12px; font-weight: 700; border-bottom: 2px solid #94a3b8; }
+        .data-table td { padding: 12px 12px; border-bottom: 2px solid #e2e8f0; color: #334155; font-weight: 600; }
+        .table-tag { font-size: 11px; font-weight: 800; background-color: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; }
+
+        /* ၄။ တွက်ချက်ရေးမျက်နှာပြင် */
+        .search-box-container { background-color: #f8fafc; padding: 14px; border-radius: 12px; margin-bottom: 16px; border: 2px solid #94a3b8; }
+        
+        .search-results-wrapper { display: flex; flex-direction: column; gap: 8px; max-height: 190px; overflow-y: auto; margin-bottom: 16px; padding: 4px; background: #f8fafc; border-radius: 12px; border: 2px solid #cbd5e1; }
+        .search-item-card { display: flex; align-items: center; justify-content: space-between; background: #ffffff; padding: 12px; border-radius: 10px; border: 2px solid #cbd5e1; gap: 8px; }
+        .search-item-info { display: flex; flex-direction: column; font-size: 13px; flex-grow: 1; }
+        
+        .search-action-area { display: flex; align-items: center; gap: 8px; }
+        
+        .add-to-calc-btn { background-color: #10b981; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 5px; transition: background 0.2s; }
+        .add-to-calc-btn:hover { background-color: #059669; }
+
+        /* ဇယားထဲက အရေအတွက်ကွက်လပ်ကို နှိပ်လျှင်လည်း အပြာရောင် လင်းစေရန် */
+        .qty-input { 
+            width: 55px; 
+            padding: 7px; 
+            border: 2px solid #64748b; 
+            border-radius: 6px; 
+            text-align: center; 
+            font-weight: 700; 
+            color: #0f172a; 
+            outline: none; 
+            transition: all 0.2s;
+        }
+        .qty-input:focus { 
+            border-color: #2563eb !important; 
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25) !important;
+        }
+
+        /* တွက်ချက်မှု ရလဒ်ဘောက်စ် */
+        .summary-box { background-color: #f0fdf4; border: 2px solid #10b981; padding: 14px; border-radius: 12px; margin-top: 18px; display: flex; justify-content: space-between; }
+        .summary-item { font-size: 14px; font-weight: 800; color: #166534; display: flex; align-items: center; gap: 6px; }
+
+        /* ၅။ အောက်ခြေ Home ခလုတ် */
+        .bottom-nav { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background-color: #0f172a; width: 54px; height: 54px; border-radius: 50%; display: flex; justify-content: center; align-items: center; z-index: 999; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4); cursor: pointer; transition: all 0.2s; color: #ffffff; font-size: 18px; }
+        .bottom-nav:hover { transform: translateX(-50%) scale(1.08); background-color: #1e293b; }
+    </style>
+</head>
+<body>
+
+    <div id="mainDashboard">
+        <div class="header-container">
+            <h1 class="main-title">Main Dashboard</h1>
+        </div>
+        <div class="menu-button btn-reg" onclick="openPage('registrationPage')">
+            <div class="card-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+            <div class="card-content">
+                <h3 class="card-en-title">Data Registration</h3>
+                <h4 class="card-mm-title">စာရင်းသွင်းမည်</h4>
+            </div>
+        </div>
+        <div class="menu-button btn-calc" onclick="openPage('calculationPage')">
+            <div class="card-icon"><i class="fa-solid fa-calculator"></i></div>
+            <div class="card-content">
+                <h3 class="card-en-title">Statistical Calculation</h3>
+                <h4 class="card-mm-title">စာရင်းဇယားတွက်ချက်မည်</h4>
+            </div>
+        </div>
+        <div class="menu-button btn-table" onclick="openPage('recordsTablePage')">
+            <div class="card-icon"><i class="fa-solid fa-table-list"></i></div>
+            <div class="card-content">
+                <h3 class="card-en-title">Records Table</h3>
+                <h4 class="card-mm-title">မှတ်တမ်းတင်ရန် ဇယား</h4>
+            </div>
+        </div>
+    </div>
+
+    <div id="registrationPage">
+        <div class="panel-top-row">
+            <button type="button" class="back-to-home-btn" onclick="openPage('mainDashboard')"><i class="fa-solid fa-arrow-left"></i></button>
+            <h3 class="panel-main-title"><i class="fa-solid fa-folder-open"></i> အုပ်စုစီမံခန့်ခွဲခြင်း</h3>
+            <button type="button" class="group-add-btn" onclick="addNewGroup()"><i class="fa-solid fa-folder-plus"></i> Group အသစ်တိုးရန်</button>
+        </div>
+        <div class="group-management-list" id="groupListContainer">
+            <div class="group-item" id="group-item-1">
+                <span class="group-name-text" id="gname-1">Group 1</span>
+                <div class="group-action-btns">
+                    <button class="action-icon-btn btn-edit-icon" onclick="editGroup(1)"><i class="fa-solid fa-pencil"></i></button>
+                    <button class="action-icon-btn btn-delete-icon" onclick="deleteGroup(1)"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </div>
+        </div>
+        <hr class="divider">
+        <h4 class="section-sub-title"><i class="fa-solid fa-file-invoice"></i> Group အလိုက် အချက်အလက်များ ထည့်သွင်းရန်</h4>
+        <div class="input-group full-width">
+            <label class="input-label">Select Group</label>
+            <select class="form-control" id="groupSelectDropdown">
+                <option value="">-- အုပ်စုရွေးချယ်ပါ --</option>
+                <option value="1">Group 1</option>
+            </select>
+        </div>
+        <div class="form-grid">
+            <div class="input-group">
+                <label class="input-label">အမည် (Name)</label>
+                <input type="text" id="inputName" class="form-control" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label class="input-label">Tube အမျိုးအစား</label>
+                <input type="text" id="inputType" class="form-control" autocomplete="off">
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="input-group">
+                <label class="input-label">အရောင် (Color)</label>
+                <input type="text" id="inputColor" class="form-control" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label class="input-label">Price (ဈေးနှုန်း)</label>
+                <input type="number" id="inputPrice" class="form-control" autocomplete="off">
+            </div>
+        </div>
+        <button type="button" class="save-data-btn" onclick="saveRecordAndGoToTable()"><i class="fa-solid fa-cloud-arrow-up"></i> ဒေတာသိမ်းဆည်းမည်</button>
+    </div>
+
+    <div id="calculationPage">
+        <div class="panel-top-row">
+            <button type="button" class="back-to-home-btn" onclick="openPage('mainDashboard')"><i class="fa-solid fa-arrow-left"></i></button>
+            <h3 class="panel-main-title"><i class="fa-solid fa-calculator"></i> ရှာဖွေတွက်ချက်ခြင်း</h3>
+        </div>
+
+        <div class="search-box-container">
+            <label class="input-label">အမည်ဖြင့် ရှာဖွေရန် (Search Name)</label>
+            <input type="text" id="searchBarInput" class="form-control" placeholder="အမည်ရိုက်ထည့်ပါ..." oninput="searchDataRecords()">
+        </div>
+
+        <h4 class="section-sub-title" style="margin-bottom:8px; font-size:13.5px; color:#475569;"><i class="fa-solid fa-magnifying-glass"></i> ရှာဖွေတွေ့ရှိသောစာရင်းများ</h4>
+        <div class="search-results-wrapper" id="searchResultsContainer">
+            <p style="font-size:12.5px; color:#94a3b8; text-align:center; padding-top:10px;">စာရင်းရှာရန် အပေါ်တွင် စာရိုက်ပါ...</p>
+        </div>
+
+        <h4 class="section-sub-title" style="color:#10b981; margin-bottom:8px;"><i class="fa-solid fa-chart-simple"></i> ရွေးချယ်ထားသော တွက်ချက်မှုဇယား</h4>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>အုပ်စု</th>
+                        <th>အမည်</th>
+                        <th>အရေအတွက်</th>
+                        <th>စုစုပေါင်းဈေးနှုန်း</th>
+                        <th style="text-align:center;">ပြင်/ဖျက်</th>
+                    </tr>
+                </thead>
+                <tbody id="calcTableBodyContainer">
+                    <tr><td colspan="5" style="text-align:center; color:#94a3b8; font-size:12.5px;">ရွေးချယ်ထားသော စာရင်းမရှိသေးပါ</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-box">
+            <span class="summary-item"><i class="fa-solid fa-cubes"></i> စုစုပေါင်း အရေအတွက်: <span id="totalSelectedCount">0</span> ခု</span>
+            <span class="summary-item"><i class="fa-solid fa-money-bill-wave"></i> စုစုပေါင်း ကျသင့်ငွေ: <span id="totalSelectedPrice">0</span> MMK</span>
+        </div>
+    </div>
+
+    <div id="recordsTablePage">
+        <div class="panel-top-row">
+            <button type="button" class="back-to-home-btn" onclick="openPage('mainDashboard')"><i class="fa-solid fa-arrow-left"></i></button>
+            <h3 class="panel-main-title"><i class="fa-solid fa-table"></i> စာရင်းဇယား မှတ်တမ်းကွက်</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>အုပ်စု</th>
+                        <th>အမည် (အမျိုးအစား)</th>
+                        <th>အရောင်</th>
+                        <th>ဈေးနှုန်း</th>
+                        <th style="text-align: center;">ပြင်/ဖျက်</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBodyContainer"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="bottomHomeNav" class="bottom-nav" onclick="openPage('mainDashboard')">
+        <i class="fa-solid fa-house"></i>
+    </div>
+
+    <script>
+        let groupCounter = 1;
+        let recordCounter = 0;
+        
+        let allRecordsArray = [];      
+        let selectedCalcArray = [];   
+
+        function openPage(pageId) {
+            document.getElementById("mainDashboard").style.display = "none";
+            document.getElementById("registrationPage").style.display = "none";
+            document.getElementById("calculationPage").style.display = "none";
+            document.getElementById("recordsTablePage").style.display = "none";
+
+            if(pageId === 'mainDashboard') {
+                document.getElementById(pageId).style.display = "flex";
+                document.getElementById("bottomHomeNav").style.display = "flex";
+            } else {
+                document.getElementById(pageId).style.display = "flex";
+                document.getElementById("bottomHomeNav").style.display = "none";
+                if(pageId === 'calculationPage') {
+                    document.getElementById("searchBarInput").value = "";
+                    searchDataRecords();
+                }
+            }
+        }
+
+        function addNewGroup() {
+            let groupName = prompt("Group အသစ်အမည်ကို ရိုက်ထည့်ပါ:");
+            if (groupName && groupName.trim() !== "") {
+                groupCounter++;
+                document.getElementById("groupListContainer").insertAdjacentHTML('beforeend', `
+                    <div class="group-item" id="group-item-${groupCounter}">
+                        <span class="group-name-text" id="gname-${groupCounter}">${groupName}</span>
+                        <div class="group-action-btns">
+                            <button class="action-icon-btn btn-edit-icon" onclick="editGroup(${groupCounter})"><i class="fa-solid fa-pencil"></i></button>
+                            <button class="action-icon-btn btn-delete-icon" onclick="deleteGroup(${groupCounter})"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>`);
+                let option = document.createElement("option");
+                option.value = groupCounter; option.text = groupName; option.id = `opt-${groupCounter}`;
+                document.getElementById("groupSelectDropdown").add(option);
+            }
+        }
+
+        function editGroup(id) {
+            let currentName = document.getElementById(`gname-${id}`).innerText;
+            let newName = prompt("Group အမည်ကို ပြင်ဆင်ရန် ရိုက်ထည့်ပါ:", currentName);
+            if (newName && newName.trim() !== "") {
+                document.getElementById(`gname-${id}`).innerText = newName;
+                let opt = document.getElementById(`opt-${id}`);
+                if(opt) opt.text = newName;
+            }
+        }
+
+        function deleteGroup(id) {
+            if (confirm("ဤ Group ကို ဖျက်ပစ်ရန် သေချာပါသလား?")) {
+                let item = document.getElementById(`group-item-${id}`);
+                if (item) item.remove();
+                let dropdown = document.getElementById("groupSelectDropdown");
+                for (let i = 0; i < dropdown.options.length; i++) {
+                    if (dropdown.options[i].value == id) { dropdown.remove(i); break; }
+                }
+            }
+        }
+
+        function saveRecordAndGoToTable() {
+            let dropdown = document.getElementById("groupSelectDropdown");
+            let selectedGroupText = dropdown.options[dropdown.selectedIndex].text;
+            let selectedGroupVal = dropdown.value;
+            let name = document.getElementById("inputName").value.trim();
+            let type = document.getElementById("inputType").value.trim();
+            let color = document.getElementById("inputColor").value.trim();
+            let price = document.getElementById("inputPrice").value.trim();
+
+            if (!selectedGroupVal) { alert("ကျေးဇူးပြု၍ အုပ်စုရွေးချယ်ပါဦး။"); return; }
+            if (!name) { alert("ကျေးဇူးပြု၍ အမည်ရိုက်ထည့်ပါ။"); return; }
+
+            recordCounter++;
+
+            let newObj = {
+                id: recordCounter, group: selectedGroupText, name: name, type: type, color: color || '-', price: Number(price) || 0
+            };
+            allRecordsArray.push(newObj);
+
+            renderMainTable();
+
+            document.getElementById("inputName").value = "";
+            document.getElementById("inputType").value = "";
+            document.getElementById("inputColor").value = "";
+            document.getElementById("inputPrice").value = "";
+
+            openPage('recordsTablePage');
+        }
+
+        function renderMainTable() {
+            let tableBody = document.getElementById("tableBodyContainer");
+            tableBody.innerHTML = "";
+            allRecordsArray.forEach(item => {
+                tableBody.insertAdjacentHTML('beforeend', `
+                    <tr id="tr-record-${item.id}">
+                        <td><span class="table-tag">${item.group}</span></td>
+                        <td>${item.name} (${item.type || '-'})</td>
+                        <td>${item.color}</td>
+                        <td>${item.price}</td>
+                        <td>
+                            <div class="group-action-btns" style="justify-content: center;">
+                                <button class="action-icon-btn btn-edit-icon" onclick="editTableRow(${item.id})"><i class="fa-solid fa-pencil"></i></button>
+                                <button class="action-icon-btn btn-delete-icon" onclick="deleteTableRow(${item.id})"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>`);
+            });
+        }
+
+        function editTableRow(id) {
+            let idx = allRecordsArray.findIndex(x => x.id === id);
+            if(idx === -1) return;
+            let item = allRecordsArray[idx];
+
+            let newName = prompt("အမည်ကို ပြင်ဆင်ရန် ရိုက်ထည့်ပါ:", item.name);
+            if (newName === null) return;
+            let newType = prompt("Tube အမျိုးအစားကို ပြင်ဆင်ရန် ရိုက်ထည့်ပါ:", item.type);
+            let newColor = prompt("အရောင်ကို ပြင်ဆင်ရန် ရိုက်ထည့်ပါ:", item.color);
+            let newPrice = prompt("ဈေးနှုန်းကို ပြင်ဆင်ရန် ရိုက်ထည့်ပါ:", item.price);
+
+            allRecordsArray[idx].name = newName;
+            allRecordsArray[idx].type = newType;
+            allRecordsArray[idx].color = newColor || '-';
+            allRecordsArray[idx].price = Number(newPrice) || 0;
+
+            renderMainTable();
+            
+            let calcIdx = selectedCalcArray.findIndex(x => x.id === id);
+            if(calcIdx !== -1) {
+                selectedCalcArray[calcIdx].name = newName;
+                selectedCalcArray[calcIdx].type = newType;
+                selectedCalcArray[calcIdx].price = Number(newPrice) || 0;
+                renderCalculationTable();
+            }
+        }
+
+        function deleteTableRow(id) {
+            if (confirm("ဤဝင်ခွင့်စာရင်းကို ဖျက်ပစ်ရန် သေချာပါသလား?")) {
+                allRecordsArray = allRecordsArray.filter(x => x.id !== id);
+                selectedCalcArray = selectedCalcArray.filter(x => x.id !== id);
+                renderMainTable();
+                renderCalculationTable();
+            }
+        }
+
+        function searchDataRecords() {
+            let searchText = document.getElementById("searchBarInput").value.toLowerCase().trim();
+            let resultsContainer = document.getElementById("searchResultsContainer");
+            resultsContainer.innerHTML = "";
+
+            let filtered = allRecordsArray.filter(item => item.name.toLowerCase().includes(searchText));
+
+            if(filtered.length === 0) {
+                resultsContainer.innerHTML = `<p style="font-size:12.5px; color:#94a3b8; text-align:center; padding-top:10px;">ရှာဖွေမှုမှတ်တမ်း မရှိပါ</p>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                resultsContainer.insertAdjacentHTML('beforeend', `
+                    <div class="search-item-card">
+                        <div class="search-item-info">
+                            <strong style="color:#0f172a;">${item.name} (${item.type || '-'})</strong>
+                            <span style="color:#64748b; font-size:11.5px;">Group: ${item.group} | ဈေးနှုန်း: ${item.price} MMK</span>
+                        </div>
+                        <div class="search-action-area">
+                            <input type="number" class="qty-input" id="search-qty-${item.id}" value="1" min="1">
+                            <button class="add-to-calc-btn" onclick="addItemToCalculation(${item.id})"><i class="fa-solid fa-plus"></i> Add</button>
+                        </div>
+                    </div>`);
+            });
+        }
+
+        function addItemToCalculation(id) {
+            let inputQtyElement = document.getElementById(`search-qty-${id}`);
+            let inputQty = parseInt(inputQtyElement.value);
+            
+            if (isNaN(inputQty) || inputQty < 1) inputQty = 1;
+
+            let calcIdx = selectedCalcArray.findIndex(x => x.id === id);
+            
+            if(calcIdx !== -1) {
+                selectedCalcArray[calcIdx].qty += inputQty;
+            } else {
+                let targetItem = allRecordsArray.find(x => x.id === id);
+                if(targetItem) {
+                    selectedCalcArray.push({
+                        id: targetItem.id,
+                        group: targetItem.group,
+                        name: targetItem.name,
+                        type: targetItem.type,
+                        price: targetItem.price,
+                        qty: inputQty 
+                    });
+                }
+            }
+            
+            inputQtyElement.value = "1";
+            renderCalculationTable();
+        }
+
+        function updateQtyFromInput(id, value) {
+            let idx = selectedCalcArray.findIndex(x => x.id === id);
+            if(idx !== -1) {
+                let currentQty = parseInt(value);
+                if (isNaN(currentQty) || currentQty < 1) currentQty = 1; 
+                selectedCalcArray[idx].qty = currentQty;
+                renderCalculationTable();
+            }
+        }
+
+        function renderCalculationTable() {
+            let calcTableBody = document.getElementById("calcTableBodyContainer");
+            calcTableBody.innerHTML = "";
+
+            let totalQuantity = 0; 
+            let totalCostPrice = 0; 
+
+            if (selectedCalcArray.length === 0) {
+                calcTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; font-size:12.5px;">ရွေးချယ်ထားသော စာရင်းမရှိသေးပါ</td></tr>`;
+                document.getElementById("totalSelectedCount").innerText = "0";
+                document.getElementById("totalSelectedPrice").innerText = "0";
+                return;
+            }
+
+            selectedCalcArray.forEach((item) => {
+                let lineTotal = item.price * item.qty; 
+                totalQuantity += item.qty;
+                totalCostPrice += lineTotal;
+
+                calcTableBody.insertAdjacentHTML('beforeend', `
+                    <tr>
+                        <td><span class="table-tag">${item.group}</span></td>
+                        <td>${item.name} (${item.type || '-'})</td>
+                        <td>
+                            <input type="number" class="qty-input" value="${item.qty}" min="1" onchange="updateQtyFromInput(${item.id}, this.value)">
+                        </td>
+                        <td>${lineTotal} MMK</td>
+                        <td>
+                            <div class="group-action-btns" style="justify-content: center;">
+                                <button class="action-icon-btn btn-edit-icon" onclick="editCalcRow(${item.id})"><i class="fa-solid fa-pencil"></i></button>
+                                <button class="action-icon-btn btn-delete-icon" onclick="deleteCalcRow(${item.id})"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>`);
+            });
+
+            document.getElementById("totalSelectedCount").innerText = totalQuantity;
+            document.getElementById("totalSelectedPrice").innerText = totalCostPrice;
+        }
+
+        // တွက်ချက်ဇယားကွင်းထဲမှ ပြန်ပြင်ရန် ခလုတ်
+        function editCalcRow(id) {
+            let idx = selectedCalcArray.findIndex(x => x.id === id);
+            if(idx === -1) return;
+            let item = selectedCalcArray[idx];
+
+            let newName = prompt("ပစ္စည်းအမည် ပြင်ဆင်ရန်:", item.name);
+            if (newName === null) return;
+            let newType = prompt("Tube အမျိုးအစား ပြင်ဆင်ရန်:", item.type);
+            let newPrice = prompt("ဈေးနှုန်း (Price) ပြင်ဆင်ရန်:", item.price);
+
+            selectedCalcArray[idx].name = newName;
+            selectedCalcArray[idx].type = newType;
+            selectedCalcArray[idx].price = Number(newPrice) || 0;
+
+            renderCalculationTable(); 
+        }
+
+        // တွက်ချက်ဇယားကွင်းထဲမှ ပြန်ဖျက်ရန် ခလုတ်
+        function deleteCalcRow(id) {
+            if (confirm("ဤစာရင်းကို ဇယားထဲမှ ဖယ်ထုတ်ပစ်ရန် သေချာပါသလား?")) {
+                selectedCalcArray = selectedCalcArray.filter(x => x.id !== id);
+                renderCalculationTable(); 
+            }
+        }
+    </script>
+</body>
+</html>
